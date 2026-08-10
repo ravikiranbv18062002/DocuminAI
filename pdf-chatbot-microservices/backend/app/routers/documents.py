@@ -1,7 +1,7 @@
 from fastapi import APIRouter, UploadFile, File, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.db import get_db
+from app.db import get_db,Document
 from app.services.document_service import process_and_store_pdf
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -16,3 +16,11 @@ async def upload_document(file: UploadFile = File(...), db: Session = Depends(ge
     result = process_and_store_pdf(db, file.filename, file_bytes)
     return result
 
+
+@router.get("")
+def list_documents(db: Session = Depends(get_db)):
+    documents = db.query(Document).order_by(Document.uploaded_at.desc()).all()
+    return [
+        {"id": d.id, "filename": d.filename, "uploaded_at": d.uploaded_at}
+        for d in documents
+    ]

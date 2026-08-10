@@ -9,6 +9,7 @@ router = APIRouter(prefix="/chat", tags=["chat"])
 
 class ChatRequest(BaseModel):
     question: str
+    document_id: int | None = None
 
 
 @router.post("/ask")

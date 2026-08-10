@@ -10,12 +10,15 @@ load_dotenv()
 
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
-def retrieve_relevant_chunks(db: Session, question: str, top_k: int = 4):
+def retrieve_relevant_chunks(db: Session, question: str, document_id: int | None = None, top_k: int = 4):
     question_embedding = embedding_model.encode(question).tolist()
 
+    query = db.query(Chunk)
+    if document_id is not None:
+        query = query.filter(Chunk.document_id == document_id)
+
     results = (
-        db.query(Chunk)
-        .order_by(Chunk.embedding.cosine_distance(question_embedding))
+        query.order_by(Chunk.embedding.cosine_distance(question_embedding))
         .limit(top_k)
         .all()
     )
