@@ -7,7 +7,12 @@ WORKDIR /code
 # Copy ONLY requirements.txt first, not the whole project yet — explained below
 COPY requirements.txt .
 
-# Install dependencies inside the image itself
+# Install CPU-only torch first — avoids pulling in ~1.8GB of nvidia-* CUDA packages
+# you don't need on a non-GPU EC2 instance (sentence-transformers depends on torch,
+# so without this it silently grabs the full CUDA build from PyPI)
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
+# Install the rest of the dependencies inside the image itself
 RUN pip install --no-cache-dir -r requirements.txt
 
 # NOW copy the actual application code
