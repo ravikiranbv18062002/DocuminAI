@@ -3,13 +3,19 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.db import engine, Base
 from app.routers import documents, chat
+import os
 
 app = FastAPI(title="PDF Chatbot API")
 
+FRONTEND_URL = os.getenv("FRONTEND_URL", "")
+allowed_origins = [u.strip() for u in FRONTEND_URL.split(",") if u.strip()]
+if not allowed_origins:
+    allowed_origins = ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
