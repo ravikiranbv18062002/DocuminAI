@@ -3,7 +3,7 @@
 // ever needs to change, you change it once here instead of hunting through
 // every component that happens to call fetch().
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
 
 export async function fetchDocuments() {
   const res = await fetch(`${API_BASE_URL}/documents`);
